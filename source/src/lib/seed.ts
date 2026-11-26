@@ -28,8 +28,8 @@ export function demoPassword(): string {
   return A[b[0] % A.length] + [...b.slice(1, 7)].map((x) => a[x % a.length]).join('') + '-' + [...b.slice(7, 11)].map((x) => d[x % d.length]).join('') + A[b[11] % A.length];
 }
 
-export async function setupAdmin(name: string, password: string, mode: 'admin' | 'demo') {
-  const { user, recoveryCode } = await createUser({ loginId: 'ADMIN001', role: 'admin', name, password, mustChange: false });
+export async function setupAdmin(name: string, password: string, mode: 'admin' | 'demo', loginId = 'ADMIN001') {
+  const { user, recoveryCode } = await createUser({ loginId, role: 'admin', name, password, mustChange: false });
   const ops: Op[] = [];
   await seedTemplates(ops, false);
   await idbBulk(ops);

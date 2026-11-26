@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const BASE = 'http://localhost:4173/';
+const b = await chromium.launch(); const p = await (await b.newContext()).newPage();
+await p.goto(BASE); await p.waitForSelector('#login-id', { timeout: 30000 });
+await p.fill('#login-id', 'STU001'); await p.fill('#login-pw', 'MyPenguin23'); await p.click('[data-testid=login-submit]'); await p.waitForSelector('.shell', { timeout: 20000 });
+await p.goto(BASE + '#/s/roadmap'); await p.waitForTimeout(800); const t = await p.locator('.content').innerText();
+await p.goto(BASE); await p.evaluate(() => {}); 
+console.log('student ok, MBA roadmap:', t.includes('MBA abroad'));
+const p2 = await (await b.newContext()).newPage(); await p2.goto(BASE); await p2.waitForSelector('#login-id', { timeout: 30000 });
+await p2.fill('#login-id', 'ADMIN001'); await p2.fill('#login-pw', 'RishitaAdmin2026'); await p2.click('[data-testid=login-submit]'); await p2.waitForSelector('.shell', { timeout: 20000 });
+console.log('admin ok'); await b.close();

@@ -105,9 +105,9 @@ export function StudentsPage() {
       </Card>
       <Alert>For a student's own device: <b>Import / Export centre → Onboarding package</b>. They sign in with the temporary password and must choose their own.</Alert>
       {creating && <FormModal title="New student account" initial={{ loginId: nextId(), name: '', password: demoPassword() }} onClose={() => setCreating(false)} submitText="Create account"
-        fields={[{ key: 'loginId', label: 'Student ID', required: true, help: 'Format STU001' }, { key: 'name', label: 'Full name', required: true }, { key: 'password', label: 'Temporary password', required: true, help: 'Student must change it at first sign-in' }]}
+        fields={[{ key: 'loginId', label: 'Student ID', required: true, help: 'Any 3–20 letters or numbers, e.g. STU006 or a first name' }, { key: 'name', label: 'Full name', required: true }, { key: 'password', label: 'Temporary password', required: true, help: 'Student must change it at first sign-in' }]}
         onSubmit={async (v) => {
-          if (!/^STU\d{3,}$/i.test(v.loginId)) throw new Error('Student ID must look like STU006.');
+          if (!/^[A-Za-z0-9_]{3,20}$/.test(v.loginId)) throw new Error('User ID: 3–20 letters, numbers or _.');
           const p = passwordProblem(v.password); if (p) throw new Error(p);
           const { user } = await createUser({ loginId: v.loginId, role: 'student', name: v.name, password: v.password, mustChange: true });
           const t = nowIso();

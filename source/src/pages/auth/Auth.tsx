@@ -30,6 +30,7 @@ export function RecoveryCodeModal({ code, onClose, who }: { code: string; onClos
 export function Setup({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<'choose' | 'admin' | 'demo' | 'student' | 'restore'>('choose');
   const [name, setName] = useState('Programme Mentor');
+  const [adminId, setAdminId] = useState('ADMIN001');
   const [pw, setPw] = useState(''); const [pw2, setPw2] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ recovery: string; accounts?: { loginId: string; name: string; password: string }[] } | null>(null);
@@ -43,7 +44,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
     setBusy(true);
     try {
       if (demo) { const r = await setupDemo(name, pw); setResult({ recovery: r.admin.recoveryCode, accounts: r.accounts }); }
-      else { const r = await setupAdmin(name, pw, 'admin'); setResult({ recovery: r.recoveryCode }); }
+      else { if (!/^[A-Za-z0-9_]{3,20}$/.test(adminId)) throw new Error('ID: 3–20 letters or numbers.'); const r = await setupAdmin(name, pw, 'admin', adminId); setResult({ recovery: r.recoveryCode }); }
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const importFile = async (kind: 'student' | 'restore') => {
@@ -62,12 +63,30 @@ export function Setup({ onDone }: { onDone: () => void }) {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   useEffect(() => { if (file) file.arrayBuffer().then(fileNeedsPassphrase).then(setNeedPass); }, [file]);
+  // Built-in workspace: if the site ships preload.json, restore it automatically on first run.
+  const [preloading, setPreloading] = useState(true);
+  useEffect(() => {
+    (async () => {
+      try {
+        const r = await fetch('./preload.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('none');
+        const pkg = await parsePackage(await r.arrayBuffer());
+        if (pkg.kind !== 'backup') throw new Error('not a backup');
+        const plan = await planImport(pkg, { setup: true });
+        await restoreBackup(plan, 'merge', 'preload.json');
+        await putSettings({ deviceMode: 'admin', setupComplete: true });
+        toast('Workspace loaded. Sign in with your ID and password.');
+        onDone();
+      } catch { setPreloading(false); }
+    })();
+  }, []);
+  if (preloading) return <div className="auth-wrap"><div className="auth-card"><div className="auth-logo"><Logo size={40} /><div><h1>SCHOLARPATH</h1><p className="muted">Preparing your workspace…</p></div></div></div></div>;
 
   if (result) {
     return (
       <div className="auth-wrap"><div className="auth-card wide">
         <div className="auth-logo"><Logo size={40} /><div><h1>Setup complete</h1><p className="muted">Store these credentials safely — they are not shown again.</p></div></div>
-        <Alert tone="warning">Administrator recovery code (ADMIN001): <b className="mono" data-testid="admin-recovery">{result.recovery}</b></Alert>
+        <Alert tone="warning">Administrator recovery code: <b className="mono" data-testid="admin-recovery">{result.recovery}</b></Alert>
         {result.accounts && <>
           <h3 className="mt">Demo student accounts</h3>
           <p className="muted small">Randomly generated for this device — nothing is hard-coded in the app. Labelled demo data has been created for each student.</p>
@@ -93,8 +112,9 @@ export function Setup({ onDone }: { onDone: () => void }) {
         <button className="choice" onClick={() => setMode('restore')}><Icon name="database" size={22} /><b>Restore a backup</b><span>Rebuild this device from a SCHOLARPATH backup file.</span></button>
       </div>}
       {(mode === 'admin' || mode === 'demo') && <form onSubmit={(e: any) => { e.preventDefault(); createAdmin(mode === 'demo'); }}>
-        <p className="muted">Administrator ID will be <b className="mono">ADMIN001</b>. {PASSWORD_RULE}</p>
+        <p className="muted">{PASSWORD_RULE}</p>
         <div className="form-grid">
+          {mode === 'admin' && <label className="field full"><span>Administrator ID</span><input id="admin-id" value={adminId} onChange={(e: any) => setAdminId(e.target.value.toUpperCase())} /></label>}
           <label className="field full"><span>Administrator name</span><input value={name} onChange={(e: any) => setName(e.target.value)} /></label>
           <PwInput id="pw1" label="Password" value={pw} onChange={setPw} autoComplete="new-password" />
           <PwInput id="pw2" label="Confirm password" value={pw2} onChange={setPw2} autoComplete="new-password" />
