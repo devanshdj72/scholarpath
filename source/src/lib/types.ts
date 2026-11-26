@@ -9,6 +9,7 @@ export interface Base {
   updatedAt: string;
   deletedAt?: string | null; // soft delete = tombstone so deletions travel in packages
   createdBy?: ID;
+  updatedByRole?: Role; // who made the latest change — lets mentor edits to student items travel back
   createdByRole?: Role;
   demo?: boolean;
 }

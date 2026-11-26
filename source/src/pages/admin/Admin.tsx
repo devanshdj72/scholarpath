@@ -67,7 +67,7 @@ export function Overview() {
             <div className="small muted ta-l">{p?.intendedProgramme || '—'} · {p?.targetCountries || '—'} · {p?.targetIntake || '—'}</div>
             <div className="small ta-l"><Icon name="map" size={12} /> {stage || '—'}</div>
             <div className="sc-grid">
-              <div><span>Today</span><b>{r.o.todayS.targets ? pct(r.o.todayS.completionPct) : '—'}</b></div><div><span>Week</span><b>{pct(r.o.week.completionPct)}</b></div>
+              <div><span>Today</span><b>{r.o.todayS.targets ? `${r.o.todayS.completed}/${r.o.todayS.targets} done` : '—'}</b></div><div><span>Week</span><b>{pct(r.o.week.completionPct)}</b></div>
               <div><span>Study total</span><b>{fmtHours(r.o.totalStudy)}</b></div><div><span>Mock vs target</span><b>{r.d.exams.length ? pct(r.o.examPct) : '—'}</b></div>
             </div>
             <Progress value={r.o.rp.pct} label="Roadmap" />

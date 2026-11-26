@@ -66,7 +66,7 @@ export function periodStats(d: Pick<StudentData, 'tasks' | 'sessions'>, from: st
   const partial = counted.filter((t) => st(t) === 'partial').length;
   const missed = counted.filter((t) => st(t) === 'missed').length;
   const pending = counted.filter((t) => ['pending', 'in_progress'].includes(st(t))).length;
-  const due = counted.filter((t) => t.date <= now);
+  const due = counted.filter((t) => (t.deadline || t.date) < now || ['completed', 'partial', 'missed'].includes(st(t)));
   const completionPct = due.length ? (sum(due.map((t) => taskCredit(t, now))) / due.length) * 100 : 0;
   const studyS = sessions.filter((s) => !NON_STUDY.includes(s.category));
   const pastS = studyS.filter((s) => s.date <= now && s.status !== 'cancelled');

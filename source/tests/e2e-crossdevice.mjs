@@ -33,6 +33,7 @@ await S.waitForSelector('[data-testid=recovery-code]', { timeout: 20000 }); awai
 await S.waitForSelector('.shell', { timeout: 20000 });
 ok('Student device set up from onboarding package; forced password change', true);
 await S.goto(BASE + '#/s/planner'); await S.click('[data-testid=new-target]'); await S.fill('#f_title', 'Cross-device target'); await S.click('[data-testid=form-submit]'); await S.waitForTimeout(500);
+await S.goto(BASE + '#/s/goals'); await S.getByRole('button', { name: 'New goal' }).click(); await S.fill('#f_title', 'Student goal v1'); await S.fill('#f_specific', 'x'); await S.fill('#f_measurement', 'y'); await S.click('[data-testid=form-submit]'); await S.waitForTimeout(500);
 await S.goto(BASE + '#/s/roadmap'); await S.click('[data-testid=new-roadmap]'); await S.getByRole('button', { name: 'Build my own' }).click();
 await S.fill('[data-testid=roadmap-title]', 'Ananya self plan'); await S.click('[data-testid=create-roadmap]'); await S.waitForTimeout(600);
 await S.goto(BASE + '#/s/reports'); await S.waitForTimeout(400); await S.fill('[data-testid=export-pass]', 'progress-pass-1');
@@ -55,6 +56,9 @@ await A.goto(BASE + `#/a/students/${sidUrl}/targets`); await A.waitForTimeout(60
 ok('Imported target visible to admin', /Cross-device target/.test(await txt(A)));
 await A.goto(BASE + `#/a/students/${sidUrl}/roadmap`); await A.waitForTimeout(600);
 ok('Student self-created roadmap visible to admin', /Ananya self plan/.test(await txt(A)) && /Self-created/.test(await txt(A)));
+await A.goto(BASE + `#/a/students/${sidUrl}/targets`); await A.waitForTimeout(400); await A.getByRole('button', { name: 'Goals' }).click(); await A.waitForTimeout(400);
+await A.locator('.goal-row', { hasText: 'Student goal v1' }).getByRole('button', { name: 'Edit goal' }).click(); await A.fill('#f_title', 'Student goal v2 (mentor edit)'); await A.click('[data-testid=form-submit]'); await A.waitForTimeout(600); console.log('ADMIN after edit has v2:', /Student goal v2/.test(await txt(A)), '| toasts:', await A.locator('.toasts').innerText());
+await A.goto(BASE + `#/a/students/${sidUrl}/roadmap`); await A.waitForTimeout(500);
 // mentor roadmap + feedback back to student
 await A.click('[data-testid=new-roadmap]'); await A.getByRole('button', { name: 'Build a custom plan' }).click();
 await A.fill('[data-testid=roadmap-title]', 'Mentor plan for Ananya'); await A.click('[data-testid=create-roadmap]'); await A.waitForTimeout(700);
@@ -66,6 +70,7 @@ await S.setInputFiles('[data-testid=import-file]', fb); await S.waitForTimeout(3
 await S.click('[data-testid=import-verify]'); await S.waitForSelector('text=Import preview', { timeout: 30000 }); await S.click('[data-testid=import-confirm]'); await S.waitForTimeout(1000);
 await S.goto(BASE + '#/s/roadmap'); await S.waitForTimeout(700);
 ok('Mentor-created roadmap arrives on student device', /Mentor plan for Ananya/.test(await txt(S)));
+await S.goto(BASE + '#/s/goals'); await S.waitForTimeout(500); ok('Mentor edit of a student-owned goal reaches the student', /Student goal v2 \(mentor edit\)/.test(await txt(S)));
 // wrong-student guard: student device tries to import its own progress package as feedback
 await S.goto(BASE + '#/s/reports'); await S.waitForTimeout(300);
 await S.setInputFiles('[data-testid=import-file]', prog); await S.waitForTimeout(300); await S.fill('[data-testid=import-pass]', 'progress-pass-1'); await S.click('[data-testid=import-verify]'); await S.waitForTimeout(2500);

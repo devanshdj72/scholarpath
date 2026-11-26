@@ -21,6 +21,9 @@ export async function createRoadmap(p: {
   });
   const stageDefs = p.template ? p.template.stages : (p.stages?.length ? p.stages : ['Stage 1']).map((n) => ({ name: n, description: '', milestones: [] }));
   let k = 0;
+  const maxOff = p.template ? Math.max(1, ...p.template.stages.flatMap((s) => s.milestones.map((m) => m.offsetDays))) : 1;
+  const span = p.template && p.targetDate ? Math.max(30, Math.round((new Date(p.targetDate).getTime() - new Date(start).getTime()) / 86400000)) : maxOff;
+  const scale = span / maxOff;
   for (let i = 0; i < stageDefs.length; i++) {
     const sd = stageDefs[i];
     const st = await save<RoadmapStage>('roadmapStages', { studentId: p.studentId, roadmapId: rm.id, order: i, name: sd.name, description: sd.description });
@@ -29,7 +32,7 @@ export async function createRoadmap(p: {
       const progress = p.demoProgress ? p.demoProgress(k++) : 0;
       const ms: Milestone = await save<Milestone>('roadmapMilestones', {
         studentId: p.studentId, roadmapId: rm.id, stageId: st.id, title: md.title, description: md.description,
-        deadline: addDays(start, md.offsetDays), priority: md.priority, dependsOn: prev ? [prev] : [], progress,
+        deadline: addDays(start, Math.round(md.offsetDays * scale)), priority: md.priority, dependsOn: prev ? [prev] : [], progress,
         status: progress >= 100 ? 'completed' : progress > 0 ? 'in_progress' : 'not_started', locked: mentorMade,
       });
       prev = ms.id;

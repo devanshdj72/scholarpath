@@ -190,7 +190,7 @@ function CreateRoadmap({ sid, mode, templates, onClose, onCreated }: { sid: stri
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [stages, setStages] = useState('Research\nPreparation\nExecution');
-  const [start, setStart] = useState(today()); const [target, setTarget] = useState(addDays(today(), 180));
+  const [start, setStart] = useState(today()); const [target, setTarget] = useState(addDays(today(), 365));
   const [busy, setBusy] = useState(false);
   const tpl = templates.find((t) => t.id === tplId);
   const go = async () => {
@@ -208,7 +208,7 @@ function CreateRoadmap({ sid, mode, templates, onClose, onCreated }: { sid: stri
       {mode === 'admin' && <Alert>Roadmaps you create are marked <b>Mentor-created</b>: the student can update progress and submit evidence but cannot delete or restructure them.</Alert>}
       {mode === 'student' && kind === 'blank' && <Alert tone="success">A self-created roadmap is fully yours — add stages and milestones freely. Your mentor sees it in your progress package and can review milestones.</Alert>}
       <div className="form-grid mt">
-        {kind === 'template' && <label className="field full"><span>Template</span><select value={tplId} onChange={(e: any) => setTplId(e.target.value)}>{templates.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.stages.length} stages</option>)}</select>{tpl && <small className="muted">{tpl.description}</small>}</label>}
+        {kind === 'template' && <label className="field full"><span>Template</span><select value={tplId} onChange={(e: any) => setTplId(e.target.value)}>{templates.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.stages.length} stages</option>)}</select>{tpl && <small className="muted">{tpl.description} Milestone deadlines are spread evenly between the start and target dates.</small>}</label>}
         <label className="field full"><span>Title</span><input value={title} placeholder={kind === 'template' && tpl ? `${tpl.name} roadmap` : 'e.g. Research portfolio plan'} onChange={(e: any) => setTitle(e.target.value)} data-testid="roadmap-title" /></label>
         <label className="field full"><span>Description</span><textarea rows={2} value={desc} onChange={(e: any) => setDesc(e.target.value)} /></label>
         <label className="field"><span>Start date</span><input type="date" value={start} onChange={(e: any) => setStart(e.target.value)} /></label>

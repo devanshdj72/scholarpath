@@ -130,7 +130,7 @@ export function buildSchema(fields: FieldDef[]) {
     else if (f.type === 'date') s = f.required ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/, `${f.label} is required`) : z.string().optional();
     else if (f.type === 'time') s = f.required ? z.string().regex(/^\d{2}:\d{2}$/, `${f.label} is required`) : z.string().optional();
     else s = f.required ? z.string().trim().min(1, `${f.label} is required`).max(5000) : z.string().max(20000).optional();
-    shape[f.key] = s;
+    shape[f.key] = f.required ? z.preprocess((v) => (v === null ? undefined : v), s) : z.preprocess((v) => (v === null ? undefined : v), s.optional());
   }
   return z.object(shape).passthrough();
 }

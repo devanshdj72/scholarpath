@@ -84,8 +84,9 @@ export async function buildMentorFeedback(studentId: string, mode: 'full' | 'inc
   const s = getSession(); if (s?.role !== 'admin') throw new Error('Administrator only.');
   const since = mode === 'incremental' ? (await lastExport('mentor-feedback', studentId))?.createdAt || null : null;
   const recs: Record<string, Base[]> = {};
-  for (const st of MENTOR_EXPORT_STORES) {
-    recs[st] = (await idbAll<Base>(st)).filter((r) => r.studentId === studentId && r.createdByRole === 'admin' && (!since || r.updatedAt > since));
+  for (const st of [...new Set([...MENTOR_EXPORT_STORES, ...STUDENT_EXPORT_STORES])]) {
+    const rows = (await idbAll<Base>(st)).filter((r) => r.studentId === studentId && (r.createdByRole === 'admin' || r.updatedByRole === 'admin') && (!since || r.updatedAt > since));
+    if (rows.length) recs[st] = rows;
   }
   // mentor verification status of documents travels too (metadata only)
   for (const st of GLOBAL_EXPORT_STORES) recs[st] = (await idbAll<Base>(st)).filter((r) => r.studentId == null && (!since || r.updatedAt > since));
@@ -226,7 +227,7 @@ export async function planImport(pkg: Package, opts: { setup?: boolean } = {}): 
         : inc.studentId === pkg.studentId || (inc.studentId == null && pkg.kind !== 'student-progress' && GLOBAL_EXPORT_STORES.includes(store));
       if (!okOwner) { action = 'rejected'; reason = 'Record does not belong to this student'; }
       else if (pkg.kind === 'student-progress' && !STUDENT_EXPORT_STORES.includes(store)) { action = 'rejected'; reason = 'Store not accepted from students'; }
-      else if (pkg.kind === 'mentor-feedback' && inc.studentId != null && inc.createdByRole !== 'admin') { action = 'rejected'; reason = 'Only mentor-authored records are accepted'; }
+      else if (pkg.kind === 'mentor-feedback' && inc.studentId != null && inc.createdByRole !== 'admin' && inc.updatedByRole !== 'admin') { action = 'rejected'; reason = 'Only mentor-authored or mentor-edited records are accepted'; }
       else if (local && local.studentId !== inc.studentId && store !== 'users') { action = 'rejected'; reason = 'ID collision with another owner'; }
       else if (!local) action = 'add';
       else if (local.updatedAt === inc.updatedAt) action = 'unchanged';

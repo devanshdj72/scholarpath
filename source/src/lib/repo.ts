@@ -70,10 +70,10 @@ export async function save<T extends Base>(store: StoreName, data: Partial<T> & 
         if (bad.length) throw new PermissionError(`This item was set by your mentor. You can update progress, but not: ${bad.join(', ')}.`);
       }
     }
-    rec = { ...existing, ...data, id: existing.id, createdAt: existing.createdAt, createdBy: existing.createdBy, createdByRole: existing.createdByRole, updatedAt: t } as T;
+    rec = { ...existing, ...data, id: existing.id, createdAt: existing.createdAt, createdBy: existing.createdBy, createdByRole: existing.createdByRole, updatedAt: t, updatedByRole: s.role } as T;
     if (s.role === 'student') rec.studentId = existing.studentId;
   } else {
-    rec = { ...data, id: (data.id as string) || uuid(), createdAt: t, updatedAt: t, createdBy: s.userId, createdByRole: s.role } as unknown as T;
+    rec = { ...data, id: (data.id as string) || uuid(), createdAt: t, updatedAt: t, createdBy: s.userId, createdByRole: s.role, updatedByRole: s.role } as unknown as T;
     if (s.role === 'student') {
       if (rec.studentId === null && GLOBAL_STORES.includes(store)) rec.studentId = s.userId; // student's own copy
       if (rec.studentId === undefined) rec.studentId = s.userId;
