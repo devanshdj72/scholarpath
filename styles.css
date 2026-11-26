@@ -283,3 +283,33 @@ tr.clickable { cursor: pointer; } tbody tr:hover { background: var(--hover); }
 @media (max-width: 600px) { .badge { white-space: normal; max-width: 100%; } }
 
 .uni-dl{display:grid;gap:.5rem;margin:0}.uni-dl dt{font-weight:600;font-size:.8rem;color:var(--muted,#666)}.uni-dl dd{margin:0}.uni-dl ul{margin:0;padding-left:1.1rem}
+
+/* ---------- iPhone / mobile app shell ---------- */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+html { -webkit-text-size-adjust: 100%; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+.tabbar { display: none; }
+@media (max-width: 860px) {
+  .shell { height: auto; min-height: 100%; }
+  .top { padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) 8px calc(var(--sal) + 12px); min-height: 52px; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .top .menu-btn { display: none; }
+  .crumb { font-size: 17px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .top .btn-icon { width: 40px; height: 40px; justify-content: center; }
+  .net.on { display: none; }
+  .content { padding: 14px calc(var(--sar) + 14px) calc(var(--sab) + 92px) calc(var(--sal) + 14px); }
+  .side { width: min(300px, 86vw); padding-top: var(--sat); padding-bottom: var(--sab); height: 100%; box-shadow: 0 0 60px rgba(0,0,0,.4); }
+  .nav-i { padding: 11px 12px; font-size: 15px; }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 6px calc(var(--sar) + 6px) calc(var(--sab) + 6px) calc(var(--sal) + 6px); background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--border); }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; min-height: 48px; justify-content: center; color: var(--muted); font-size: 10.5px; font-weight: 600; text-decoration: none !important; background: none; border: 0; font-family: inherit; cursor: pointer; border-radius: 10px; }
+  .tab.active { color: var(--primary); } .tab:active { background: var(--hover); }
+  .btn { min-height: 40px; } .btn-sm { min-height: 34px; }
+  input, select, textarea { font-size: 16px !important; min-height: 42px; } /* stops iOS zoom-on-focus */
+  .page-h { flex-direction: column; align-items: stretch; } .page-h h1 { font-size: 22px; } .page-h .row { flex-wrap: wrap; } .page-h .row .btn { flex: 1 1 auto; }
+  .modal-bg { place-items: end center; padding: 0; padding-top: calc(var(--sat) + 12px); }
+  .modal, .modal-sm, .modal-wide { width: 100%; border-radius: 18px 18px 0 0; max-height: calc(100dvh - var(--sat) - 12px); animation: sheet .22s ease; }
+  .modal-f { padding-bottom: calc(var(--sab) + 12px); } .modal-f .btn { flex: 1 1 auto; }
+  .toasts { left: 12px; right: 12px; bottom: calc(var(--sab) + 76px); max-width: none; }
+  .card { border-radius: 14px; }
+}
+@keyframes sheet { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (display-mode: standalone) and (max-width: 860px) { .brand { padding-top: 12px; } }
+.auth-wrap { padding: calc(var(--sat) + 16px) calc(var(--sar) + 16px) calc(var(--sab) + 16px) calc(var(--sal) + 16px); }
