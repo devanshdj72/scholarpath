@@ -93,6 +93,7 @@ export function RoadmapPage({ sid, mode }: PP) {
         <div className="row gap-s"><Progress value={m.status === 'completed' ? 100 : m.progress} /><span className="mono small">{m.status === 'completed' ? 100 : m.progress}%</span></div>
         <div className={cls('small', overdue ? 'danger-t' : 'muted')}>{m.deadline ? `Due ${fmtDate(m.deadline)} · ${relDays(m.deadline)}` : 'No deadline'}</div>
         {bl.length > 0 && <div className="small warn-t"><Icon name="lock" size={11} /> After: {bl.map((b) => b.title).join(', ')}</div>}
+        {view === 'kanban' && (mode === 'student' || canStructure(rm)) && <select className="ms-move" aria-label={`Move ${m.title}`} value={m.status} onClick={(e: any) => e.stopPropagation()} onChange={(e: any) => setStatus(m, e.target.value)}>{STATUS.map((st) => <option key={st} value={st}>Move to: {st.replace('_', ' ')}</option>)}</select>}
       </div>
     );
   };

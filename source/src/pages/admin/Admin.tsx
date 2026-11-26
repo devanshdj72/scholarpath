@@ -123,6 +123,8 @@ export function StudentsPage() {
 
 function ManageAccount({ u, onClose }: { u: User; onClose: () => void }) {
   const [name, setName] = useState(u.name);
+  const [temp, setTemp] = useState<string | null>(null);
+  if (temp) return <Modal title="Temporary password set" small onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}><p>Give this to <b>{u.loginId}</b> privately. They must choose a new password at their next sign-in.</p><div className="code-box">{temp}</div></Modal>;
   const upd = async (patch: Partial<User>, msg: string) => { try { await idbPut('users', { ...u, ...patch, updatedAt: nowIso() }); await logActivity(msg, u.loginId, u.id); toast(msg); onClose(); } catch (e) { toastError(e); } };
   return (
     <Modal title={`Manage ${u.loginId}`} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Close</Button>}>
@@ -131,7 +133,7 @@ function ManageAccount({ u, onClose }: { u: User; onClose: () => void }) {
         <Button icon="lock" onClick={async () => {
           const pw = demoPassword();
           if (!(await confirmDialog({ title: 'Reset password?', body: <>New temporary password: <b className="mono">{pw}</b><br /><br />The student must change it at next sign-in. <b>Their encrypted journal entries and document files on this device become unreadable</b> — prefer the student's own recovery code if they still have it.</>, confirmText: 'Reset password', danger: true }))) return;
-          try { await adminResetPassword(u.id, pw); await logActivity('Password reset by administrator', u.loginId, u.id); toast(`Temporary password for ${u.loginId}: ${pw}`, 'info'); onClose(); } catch (e) { toastError(e); }
+          try { await adminResetPassword(u.id, pw); await logActivity('Password reset by administrator', u.loginId, u.id); setTemp(pw); } catch (e) { toastError(e); }
         }}>Reset password…</Button>
         {u.lockedUntil && <Button onClick={() => upd({ lockedUntil: null, failedAttempts: 0 }, 'Account unlocked')}>Unlock sign-in</Button>}
         <Button variant={u.active ? 'danger' : 'success'} onClick={async () => { if (await confirmDialog({ title: u.active ? 'Deactivate account?' : 'Reactivate account?', body: u.active ? 'The student cannot sign in on this device. Data is kept.' : undefined, danger: u.active, confirmText: u.active ? 'Deactivate' : 'Reactivate' })) upd({ active: !u.active }, u.active ? 'Account deactivated' : 'Account reactivated'); }}>{u.active ? 'Deactivate account' : 'Reactivate account'}</Button>

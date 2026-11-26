@@ -249,3 +249,20 @@ tr.clickable { cursor: pointer; } tbody tr:hover { background: var(--hover); }
 }
 @media print { .side, .top, .no-print, .page-h .row, .btn { display: none !important; } .shell { display: block; } body { background: #fff; color: #000; } .card { box-shadow: none; border-color: #ccc; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* phone-width fixes found in QA */
+.main { overflow-x: clip; } .content > * { max-width: 100%; } .tabs { max-width: 100%; }
+.crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 860px) { .top .badge { display: none; } .net { padding: 3px 6px; } }
+@media (max-width: 420px) { .net { font-size: 0; gap: 0; } }
+.ms-move { font-size: 12px; min-height: 30px; padding: 4px 8px; }
+/* phone: data tables become stacked cards */
+@media (max-width: 600px) {
+  .dt table, .dt thead, .dt tbody, .dt tr, .dt td { display: block; width: 100%; }
+  .dt thead { display: none; }
+  .dt tr { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: var(--card2); }
+  .dt td { border: 0; padding: 4px 0; display: flex; gap: 10px; align-items: center; }
+  .dt td::before { content: attr(data-label); flex: 0 0 38%; color: var(--muted); font-size: 12px; }
+  .dt td.ta-r { justify-content: flex-start; } .dt td.ta-r::before { content: ''; flex: 0 0 0; }
+  .dt td.hide-sm { display: none; } .dt .pa { min-width: 0; flex: 1; }
+}
+@media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px; } .stat-ic { display: none; } }
