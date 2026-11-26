@@ -357,3 +357,49 @@ html { -webkit-text-size-adjust: 100%; } body { overscroll-behavior-y: none; -we
   .rm-head h2 { font-size: 18px; } .rm-head p.muted { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .rm-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; } .rm-tab { flex: 0 0 72%; scroll-snap-align: start; }
 }
+/* ---------- daily checklist ---------- */
+.ck-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.ck-ring { --p: 0; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--success) calc(var(--p) * 1%), var(--border2) 0); flex-shrink: 0; }
+.ck-ring span { width: 46px; height: 46px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.ck-add { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; } .ck-add input[type=time] { width: 118px; } .ck-add select { max-width: 180px; } .ck-add .grow { min-width: 200px; flex: 1; }
+.ck-list { display: flex; flex-direction: column; gap: 6px; }
+.ck-item { border: 1px solid var(--border); border-radius: 12px; background: var(--card2); transition: opacity .2s; }
+.ck-item.is-done { opacity: .62; } .ck-item.is-done .ck-text b { text-decoration: line-through; } .ck-item.is-late { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.ck-main { display: flex; align-items: center; gap: 10px; padding: 10px 12px; } .ck-text { cursor: pointer; min-width: 0; }
+.ck-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 2px; } .ck-time { display: inline-flex; gap: 4px; align-items: center; color: var(--text); font-weight: 600; }
+.ck-box { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border2); background: transparent; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: #fff; padding: 0; transition: transform .12s, background .15s; }
+.ck-box:hover:not(:disabled) { border-color: var(--success); } .ck-box:active:not(:disabled) { transform: scale(.88); }
+.ck-box.on { background: var(--success); border-color: var(--success); } .ck-box:disabled { cursor: default; }
+.ck-box.sm { width: 20px; height: 20px; border-radius: 6px; } .ck-box.xs { width: 15px; height: 15px; border-radius: 4px; border-width: 1.5px; display: inline-grid; vertical-align: -2px; }
+.ck-sub { padding: 4px 12px 12px 48px; display: flex; flex-direction: column; gap: 6px; }
+.ck-subrow { display: flex; gap: 8px; align-items: center; } .strike { text-decoration: line-through; opacity: .7; }
+.ck-subadd { display: flex; gap: 6px; } .ck-subadd input { flex: 1; }
+.ck-class { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; border-left: 4px solid; background: color-mix(in srgb, #14B8A6 9%, transparent); color: var(--text); }
+.ck-sep { margin: 14px 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.ck-all { text-align: center; padding: 12px; color: var(--success); font-weight: 600; }
+/* calendar: tasks + classes */
+.cal-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.cal-f { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border2); font-size: 12.5px; cursor: pointer; opacity: .55; } .cal-f.on { opacity: 1; } .cal-f input { display: none; }
+.cal-f .dot { width: 9px; height: 9px; border-radius: 50%; }
+.ev-class { background: repeating-linear-gradient(135deg, color-mix(in srgb, #14B8A6 20%, var(--card)) 0 8px, color-mix(in srgb, #14B8A6 13%, var(--card)) 8px 16px) !important; }
+.ev-task { background: color-mix(in srgb, #F59E0B 16%, var(--card)) !important; border-style: dashed !important; border-left-style: solid !important; }
+.ev-task-done { opacity: .55; } .ev-task-done b { text-decoration: line-through; }
+.cal-allday { border-bottom: 1px solid var(--border); } .cal-ad { display: flex; flex-direction: column; gap: 3px; padding: 4px; min-width: 0; }
+.cal-task { display: flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, #F59E0B 14%, transparent); min-width: 0; } .cal-task .link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 0; color: var(--text); }
+.cal-task.done .link { text-decoration: line-through; opacity: .6; }
+.m-tk { font-size: 10.5px; color: #F59E0B; font-weight: 700; } .m-tk.all { color: var(--success); }
+.ag-task.done { opacity: .6; }
+/* class timetable */
+.class-up { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .class-up label.btn { cursor: pointer; }
+.class-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 46vh; overflow: auto; }
+.class-row { display: grid; grid-template-columns: 24px 74px 100px 100px minmax(140px, 2fr) 100px 90px minmax(100px, 1fr) 32px; gap: 6px; align-items: center; }
+.class-hd { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.class-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.class-day { display: flex; flex-direction: column; gap: 6px; } .class-chip { display: flex; flex-direction: column; padding: 8px 10px; border-left: 4px solid; border-radius: 8px; background: var(--card2); }
+@media (max-width: 760px) {
+  .class-row { grid-template-columns: 24px 1fr 1fr; } .class-row > :nth-child(5) { grid-column: 1 / -1; } .class-row > :nth-child(n+6) { grid-column: span 1; } .class-hd { display: none; }
+  .class-row { padding: 8px; border: 1px solid var(--border); border-radius: 10px; }
+  .ck-add input[type=time] { flex: 1; width: auto; } .ck-add select { flex: 1; max-width: none; } .ck-add .btn { width: 100%; }
+  .ck-sub { padding-left: 14px; } .ck-box { width: 30px; height: 30px; }
+}
+@media (max-width: 760px) { .ck-add select { flex: 1 1 100%; } .ck-add input[type=time] { flex: 1 1 40%; } }
