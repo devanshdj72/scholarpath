@@ -36,7 +36,7 @@ export function UniversityDatabase() {
     filters={[]} />;
 }
 export function ScholarshipDatabase() {
-  return <CrudPage<Scholarship> store="scholarships" studentId={null} title="Scholarship database" noun="scholarship" sub="Shared reference list sent to students with mentor feedback."
+  return <CrudPage<Scholarship> store="scholarships" studentId={null} title="Scholarship database" noun="scholarship" sub="Shared list sent to students with mentor feedback. The researched built-in library (records named in the Scholarships page) is included automatically; add any others here."
     fields={SCH_FIELDS} defaults={{ funding: 'partial' }} search={(s) => `${s.name} ${s.provider} ${s.country}`}
     cols={[{ key: 'name', label: 'Scholarship', render: (s) => <div><b>{s.name}</b>{s.demo && <> <Badge tone="warning">Demo</Badge></>}<div className="muted small">{s.provider}</div></div> }, { key: 'country', label: 'Country' }, { key: 'funding', label: 'Funding', render: (s) => <Badge tone={s.funding === 'full' ? 'success' : 'info'}>{s.funding}</Badge> }, { key: 'deadline', label: 'Deadline', render: (s) => (s.deadline ? `${fmtDate(s.deadline)} (${relDays(s.deadline)})` : '—'), sort: (s) => s.deadline || 'z' }]} />;
 }

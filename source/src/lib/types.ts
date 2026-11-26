@@ -285,6 +285,7 @@ export interface Scholarship extends Base {
   deadline?: string;
   documents?: string;
   url?: string;
+  libraryKey?: string; // built-in library entry this record mirrors
 }
 export interface ScholarshipApp extends Base {
   studentId: ID;
@@ -292,6 +293,12 @@ export interface ScholarshipApp extends Base {
   status: 'researching' | 'preparing' | 'submitted' | 'interview' | 'awarded' | 'rejected' | 'withdrawn';
   result?: string;
   notes?: string;
+  checklist?: Record<string, boolean>; // tests, documents, essays, references
+  targetDeadline?: string;
+  submittedOn?: string;
+  interviewDate?: string;
+  amountAwarded?: string;
+  nextStep?: string;
 }
 export interface UniApp extends Base {
   studentId: ID;

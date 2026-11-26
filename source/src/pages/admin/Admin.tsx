@@ -19,7 +19,8 @@ import { FeedbackThread } from '../shared/Feedback';
 import { GoalsPage } from '../shared/Goals';
 import { PlannerPage } from '../shared/Planner';
 import { ProfilePage } from '../shared/Profile';
-import { ApplicationsPage, DocumentsPage, ScholarshipsPage, ShortlistPage } from '../shared/Records';
+import { ApplicationsPage, DocumentsPage, ShortlistPage } from '../shared/Records';
+import { ScholarshipsPage } from '../shared/Scholarships';
 import { RoadmapPage, SOURCE_LABEL } from '../shared/Roadmap';
 
 interface Row { u: User; d: StudentData; o: ReturnType<typeof studentOverview>; risk: ReturnType<typeof assessRisk>; fresh: ReturnType<typeof freshnessOf>; last: string | null; stages: RoadmapStage[] }
