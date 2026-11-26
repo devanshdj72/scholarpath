@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { examSummary } from '../../lib/analytics';
 import { EXAM_DISCLAIMER, EXAM_PRESETS } from '../../lib/presets';
 import { list, logActivity, remove, save } from '../../lib/repo';
@@ -7,6 +7,8 @@ import { daysBetween, fmtDate, relDays, today } from '../../lib/util';
 import { Alert, Badge, Button, Card, confirmDialog, DataTable, Empty, FormModal, Loading, PageHeader, Progress, Stat, StatusBadge, Tabs, toast, toastError, useLive, type FieldDef } from '../../ui/components';
 import { BarChart, LineChart } from '../../ui/charts';
 import type { PP } from './common';
+import { ExamGuidePanel } from './ExamGuide';
+import { Seg } from '../../ui/components';
 
 function useExams(sid: string) {
   return useLive(async () => ({ exams: await list<Exam>('examinations', { studentId: sid }), topics: await list<ExamTopic>('examTopics', { studentId: sid }), mocks: await list<MockTest>('mockTests', { studentId: sid }) }), [sid]);
@@ -28,7 +30,9 @@ export function ExamsPage({ sid, mode }: PP) {
   const [topicEdit, setTopicEdit] = useState<Partial<ExamTopic> | null>(null);
   const [mockEdit, setMockEdit] = useState<Partial<MockTest> | null>(null);
   const [examEdit, setExamEdit] = useState<Exam | null>(null);
-  useEffect(() => { if (data?.exams.length && !data.exams.some((e) => e.id === active)) setActive(data.exams[0].id); }, [data, active]);
+  const [view, setView] = useState<'mine' | 'guide'>('mine');
+  const created = useRef<string | null>(null);
+  useEffect(() => { if (data?.exams.length && !data.exams.some((e) => e.id === active) && active !== created.current) setActive(data.exams[0].id); }, [data, active]);
   if (loading && !data) return <Loading />;
   const { exams, topics, mocks } = data!;
   const ro = mode === 'admin';
@@ -62,8 +66,10 @@ export function ExamsPage({ sid, mode }: PP) {
   return (
     <>
       <PageHeader title="Examination preparation" sub="Only the exams your programmes need. Syllabus, topics, mocks, weak areas and revision." actions={!ro && <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add exam</Button>} />
+      <div className="mb"><Seg options={[{ id: 'mine', label: ro ? 'Student exams' : 'My exams' }, { id: 'guide', label: 'Exam guide' }]} value={view} onChange={setView} /></div>
+      {view === 'guide' ? <ExamGuidePanel exams={exams} ro={ro} onAdd={async (preset) => { const e = await addExam(sid, { preset, targetScore: EXAM_PRESETS[preset].defaultTarget }); created.current = e.id; setActive(e.id); }} /> : <>
       <Alert>{EXAM_DISCLAIMER}</Alert>
-      {!exams.length ? <Card><Empty icon="book" title="No exams added" action={!ro && <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add an exam</Button>}>Add GMAT Focus, GRE, IELTS, TOEFL, PTE, or a custom assessment.</Empty></Card> : <>
+      {!exams.length ? <Card><Empty icon="book" title="No exams added" action={<div className="row gap-s">{!ro && <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add an exam</Button>}<Button onClick={() => setView('guide')}>Open the exam guide</Button></div>}>Start with the exam guide to see which tests are needed.</Empty></Card> : <>
         <Tabs tabs={exams.map((e) => ({ id: e.id, label: e.name }))} value={active} onChange={setActive} />
         {ex && sum && <>
           <div className="stats">
@@ -100,10 +106,11 @@ export function ExamsPage({ sid, mode }: PP) {
             {!ro && <Button size="sm" variant="ghost" onClick={async () => { const gap = t.confidence >= 75 ? 14 : t.confidence >= 45 ? 7 : 3; await save('examTopics', { id: t.id, nextRevision: new Date(Date.now() + gap * 864e5).toISOString().slice(0, 10), confidence: Math.min(100, t.confidence + 5) }); toast(`Revised — next in ${gap} days`); }}>Revised</Button>}</div>) : <Empty icon="calendar" title="No revisions scheduled">Set “Next revision” on topics. Marking a topic revised schedules the next one (3/7/14 days by confidence).</Empty>}</Card>}
         </>}
       </>}
+      </>}
       {adding && <FormModal title="Add exam" initial={{ preset: 'GRE General', targetScore: EXAM_PRESETS['GRE General'].defaultTarget }} onClose={() => setAdding(false)}
         fields={[{ key: 'preset', label: 'Exam', type: 'select', options: Object.keys(EXAM_PRESETS), required: true }, { key: 'name', label: 'Display name (optional)' }, { key: 'targetScore', label: 'Target score', type: 'number', required: true }, { key: 'examDate', label: 'Exam date', type: 'date' }]}
         extra={<Alert>Syllabus topics are an editable starting list. Check each programme's real requirements — not every programme needs every exam.</Alert>}
-        onSubmit={async (v) => { const p = EXAM_PRESETS[v.preset]; if (Number(v.targetScore) < p.scoreMin || Number(v.targetScore) > p.scoreMax) throw new Error(`Target must be between ${p.scoreMin} and ${p.scoreMax}.`); const e = await addExam(sid, v); setActive(e.id); toast('Exam added'); }} />}
+        onSubmit={async (v) => { const p = EXAM_PRESETS[v.preset]; if (Number(v.targetScore) < p.scoreMin || Number(v.targetScore) > p.scoreMax) throw new Error(`Target must be between ${p.scoreMin} and ${p.scoreMax}.`); const e = await addExam(sid, v); created.current = e.id; setActive(e.id); toast('Exam added'); }} />}
       {examEdit && <FormModal title="Edit exam" initial={examEdit} onClose={() => setExamEdit(null)} onSubmit={async (v) => { await save('examinations', { id: v.id, name: v.name, targetScore: Number(v.targetScore), examDate: v.examDate, notes: v.notes }); toast('Saved'); }}
         fields={[{ key: 'name', label: 'Name', required: true }, { key: 'targetScore', label: 'Target score', type: 'number', min: examEdit.scoreMin, max: examEdit.scoreMax, required: true }, { key: 'examDate', label: 'Exam date', type: 'date' }, { key: 'notes', label: 'Notes', type: 'textarea' }]} />}
       {topicEdit && <FormModal title={topicEdit.id ? 'Edit topic' : 'Add topic'} fields={topicFields} initial={topicEdit} onClose={() => setTopicEdit(null)} extra={topicEdit.id ? <Button size="sm" variant="ghost" icon="trash" onClick={async () => { await remove('examTopics', topicEdit.id!); setTopicEdit(null); }}>Delete topic</Button> : undefined}
