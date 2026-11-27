@@ -403,3 +403,4 @@ html { -webkit-text-size-adjust: 100%; } body { overscroll-behavior-y: none; -we
   .ck-sub { padding-left: 14px; } .ck-box { width: 30px; height: 30px; }
 }
 @media (max-width: 760px) { .ck-add select { flex: 1 1 100%; } .ck-add input[type=time] { flex: 1 1 40%; } }
+.ext-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow: auto; padding: 6px; border: 1px solid var(--border); border-radius: 10px; }
