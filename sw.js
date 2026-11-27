@@ -1,5 +1,5 @@
 /* SCHOLARPATH service worker — cache-first app shell, no network needed after install. */
-const VERSION = '72ef28c529d3';
+const VERSION = 'aefb3eb41131';
 const CACHE = 'scholarpath-' + VERSION;
 const ASSETS = [
   "./",
