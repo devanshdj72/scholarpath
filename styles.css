@@ -404,3 +404,8 @@ html { -webkit-text-size-adjust: 100%; } body { overscroll-behavior-y: none; -we
 }
 @media (max-width: 760px) { .ck-add select { flex: 1 1 100%; } .ck-add input[type=time] { flex: 1 1 40%; } }
 .ext-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow: auto; padding: 6px; border: 1px solid var(--border); border-radius: 10px; }
+
+.snap-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; }
+.snap-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--card2); }
+.bk-remind { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); background: color-mix(in srgb, var(--primary) 10%, var(--card)); font-size: 13.5px; }
+.bk-remind span { flex: 1 1 220px; }
